@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gem Single File Player</title>
+    <style>
+        /* CSS: Tampilan Aplikasi */
+        :root {
+            --primary: #1db954;
+            --bg: #121212;
+            --card: #1e1e1e;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .player-card {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 20px;
+            width: 320px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+
+        .album-art {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(45deg, #333, #555);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            object-fit: cover;
+        }
+
+        .info h2 { margin: 10px 0 5px; font-size: 1.4rem; }
+        .info p { margin: 0 0 20px; color: #b3b3b3; font-size: 0.9rem; }
+
+        /* Progress Bar */
+        .progress-container {
+            background: #444;
+            height: 5px;
+            width: 100%;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .progress {
+            background: var(--primary);
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: transform 0.2s;
+        }
+
+        button:hover { transform: scale(1.1); }
+
+        .play-btn {
+            background: var(--primary);
+            color: black;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="player-card">
+        <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400" alt="Cover" class="album-art" id="cover">
+        
+        <div class="info">
+            <h2 id="title">Judul Lagu</h2>
+            <p id="artist">Nama Artis</p>
+        </div>
+
+        <div class="progress-container" id="progress-container">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div class="controls">
+            <button id="prev">⏮</button>
+            <button id="play" class="play-btn">▶</button>
+            <button id="next">⏭</button>
+        </div>
+
+        <audio id="audio"></audio>
+    </div>
+
+    <script>
+        /* JAVASCRIPT: Logika Pemutar Musik */
+        const audio = document.getElementById('audio');
+        const playBtn = document.getElementById('play');
+        const prevBtn = document.getElementById('prev');
+        const nextBtn = document.getElementById('next');
+        const progress = document.getElementById('progress');
+        const progressContainer = document.getElementById('progress-container');
+        const title = document.getElementById('title');
+        const artist = document.getElementById('artist');
+        const cover = document.getElementById('cover');
+
+        // Data Lagu (Ganti URL dengan link file .mp3 kamu)
+        const songs = [
+            {
+                name: 'Song 1',
+                displayName: 'Summer Chill',
+                artist: 'Electronic Vibes',
+                cover: 'https://images.unsplash.com/photo-1459749411177-042180ce673c?w=400',
+                url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'
+            },
+            {
+                name: 'Song 2',
+                displayName: 'Midnight City',
+                artist: 'Retro Wave',
+                cover: 'https://images.unsplash.com/photo-1493225255756-d9584f8606e9?w=400',
+                url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3'
+            }
+        ];
+
+        let songIndex = 0;
+        let isPlaying = false;
+
+        function loadSong(song) {
+            title.innerText = song.displayName;
+            artist.innerText = song.artist;
+            audio.src = song.url;
+            cover.src = song.cover;
+        }
+
+        function togglePlay() {
+            if (isPlaying) {
+                audio.pause();
+                playBtn.innerText = '▶';
+                isPlaying = false;
+            } else {
+                audio.play();
+                playBtn.innerText = '⏸';
+                isPlaying = true;
+            }
+        }
+
+        function updateProgress(e) {
+            const { duration, currentTime } = e.srcElement;
+            const progressPercent = (currentTime / duration) * 100;
+            progress.style.width = `${progressPercent}%`;
+        }
+
+        function setProgress(e) {
+            const width = this.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audio.duration;
+            audio.currentTime = (clickX / width) * duration;
+        }
+
+        function changeSong(direction) {
+            songIndex = (songIndex + direction + songs.length) % songs.length;
+            loadSong(songs[songIndex]);
+            if (isPlaying) audio.play();
+        }
+
+        // Event Listeners
+        playBtn.addEventListener('click', togglePlay);
+        prevBtn.addEventListener('click', () => changeSong(-1));
+        nextBtn.addEventListener('click', () => changeSong(1));
+        audio.addEventListener('timeupdate', updateProgress);
+        progressContainer.addEventListener('click', setProgress);
+        audio.addEventListener('ended', () => changeSong(1));
+
+        // Inisialisasi lagu pertama
+        loadSong(songs[songIndex]);
+    </script>
+</body>
+</html>
